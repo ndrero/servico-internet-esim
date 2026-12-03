@@ -388,4 +388,16 @@ def planejar_viagem():
 
 
 if __name__ == "__main__":
+    # registra a Etapa 3 (grafo) para que /rede-etapa3, linkado na página inicial, exista
+    from blueprint_etapa3 import registrar_rota_etapa3
+    from grafo_globalsim import criar_grafo_padrao
+
+    registrar_rota_etapa3(
+        app=app,
+        arvore_b_clientes=clientes,
+        tabela_hash_paises=paises,
+        df_clientes=clientes.df,
+        grafo=criar_grafo_padrao(),
+        pacotes_btree=pacotes,
+    )
     app.run(debug=True)

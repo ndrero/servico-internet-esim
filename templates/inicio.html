@@ -16,19 +16,11 @@ body{background:#1f6fb8}
 .title-bar-text{display:flex;align-items:center;gap:6px}
 .head{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .head h1{margin:0;font-size:24px;font-weight:400}
-.row{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;align-items:center;margin-bottom:8px}
-.row input{width:100%}
-.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-.tbl-wrap{overflow-x:auto}
-.tbl-wrap table{width:100%;min-width:600px}
-td form{margin:0}
-td:last-child{text-align:right;white-space:nowrap}
-.empty td{text-align:center;font-style:italic}
 .taskbar{position:fixed;left:0;right:0;bottom:0;z-index:5;height:40px;padding:0 8px;display:flex;align-items:center;gap:8px;
  background:linear-gradient(to bottom,rgba(150,190,225,.55),rgba(30,60,100,.75) 50%,rgba(10,25,50,.85));border-top:1px solid rgba(255,255,255,.55)}
 .start{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,20,50,.8);display:grid;place-items:center;
  background:radial-gradient(circle at 50% 30%,#bfe5ff,#4aa3ea 40%,#0e56a8);box-shadow:0 0 8px rgba(120,200,255,.8),inset 0 1px 2px #fff}
-.tb{display:flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:4px;color:#fff;text-decoration:none;font-size:12px;text-shadow:0 1px 2px #000;border:1px solid rgba(255,255,255,.2);background:linear-gradient(to bottom,rgba(255,255,255,.12),rgba(255,255,255,.03))}
+.tb{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:4px;color:#fff;text-decoration:none;font-size:12px;text-shadow:0 1px 2px #000;border:1px solid rgba(255,255,255,.2);background:linear-gradient(to bottom,rgba(255,255,255,.12),rgba(255,255,255,.03))}
 .tb.on{border-color:rgba(255,255,255,.55);background:linear-gradient(to bottom,rgba(255,255,255,.4),rgba(160,205,245,.2) 50%,rgba(255,255,255,.1) 52%,rgba(190,225,255,.3))}
 .tb:hover{color:#fff}
 .intro{margin:0 0 14px;line-height:1.5}
@@ -38,12 +30,6 @@ td:last-child{text-align:right;white-space:nowrap}
 .atalho:hover{border-color:#6fa3da;background:linear-gradient(to bottom,#f4faff,#d9ebfb)}
 .atalho span{display:flex;flex-direction:column;gap:2px}
 .atalho small{color:#555}
-.arvore{display:flex;flex-direction:column;gap:14px;align-items:center;padding:12px 4px;overflow-x:auto}
-.nivel{display:flex;gap:10px;justify-content:center}
-.pagina{display:flex;border:1px solid #5b86b5;border-radius:3px;background:linear-gradient(to bottom,#fff,#d9ebfb);font-family:Consolas,monospace;font-size:11px}
-.pagina span{padding:4px 6px}
-.pagina span+span{border-left:1px solid #9bbbe0}
-.legenda{margin:6px 0 0;color:#555;font-size:11px;text-align:center}
 @media (max-width:480px){.atalhos{grid-template-columns:1fr}}
 </style>
 </head>
@@ -104,11 +90,12 @@ td:last-child{text-align:right;white-space:nowrap}
           <a class="atalho" href="/consulta"><svg class="i" width="32" height="32" aria-hidden="true"><use href="#ic-doc"/></svg><span>Consulta<small>Cliente (Árvore B) × destino (Hash)</small></span></a>
           <a class="atalho" href="/roteiro"><svg class="i" width="32" height="32" aria-hidden="true"><use href="#ic-globe"/></svg><span>Planejar viagem<small>Roteiro com vários países</small></span></a>
           <a class="atalho" href="/estatisticas"><svg class="i" width="32" height="32" aria-hidden="true"><use href="#ic-globe"/></svg><span>Estatísticas<small>Desempenho da hash e da árvore B</small></span></a>
+          <a class="atalho" href="/rede-etapa3" style="grid-column: 1 / -1;"><svg class="i" width="32" height="32" aria-hidden="true"><use href="#ic-globe"/></svg><span>Rede e Grafo<small>Menor latência com Dijkstra, BFS, DFS e diagrama dinâmico</small></span></a>
         </div>
       </fieldset>
     </div>
     <div class="status-bar">
-      <p class="status-bar-field">Etapa 1 — Tabela Hash • Etapa 2 — Árvore B</p>
+      <p class="status-bar-field">Etapa 1 — Tabela Hash • Etapa 2 — Árvore B • Etapa 3 — Grafo</p>
       <p class="status-bar-field">Estruturas de Dados em Python • ED-II</p>
     </div>
   </div>
@@ -124,6 +111,7 @@ td:last-child{text-align:right;white-space:nowrap}
   <a class="tb" href="/consulta"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#ic-doc"/></svg> Consulta</a>
   <a class="tb" href="/roteiro"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#ic-globe"/></svg> Viagem</a>
   <a class="tb" href="/estatisticas"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#ic-globe"/></svg> Estatísticas</a>
+  <a class="tb" href="/rede-etapa3"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#ic-globe"/></svg> Grafo</a>
 </div>
 </body>
 </html>

@@ -8,8 +8,8 @@ Aplicação Web em Python/Flask para administrar os países atendidos, os client
 | Etapa | Estrutura | Aplicação | Status |
 |-------|-----------|-----------|--------|
 | 1 | Tabela Hash | Países atendidos e consulta de cobertura | Concluída |
-| 2 | Árvore B | Clientes, eSIMs e pacotes | Em andamento |
-| 3 | Grafo | Rede internacional e rotas de menor latência | A fazer |
+| 2 | Árvore B | Clientes, eSIMs e pacotes | Concluída |
+| 3 | Grafo | Rede internacional, BFS/DFS e rotas de menor latência (Dijkstra) | Concluída |
 
 ## Equipe
 
@@ -24,37 +24,53 @@ Pré-requisito: Python 3.
 ```bash
 # criar e ativar o ambiente virtual
 python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows (PowerShell): .venv\Scripts\Activate.ps1
 
 # instalar dependências
 pip install flask pandas
-
-# (opcional) gerar os ~1.000 clientes de teste em clientes.json
-python gerar_clientes.py
-
-# iniciar a aplicação
-python main.py
 ```
 
-Depois, acesse http://127.0.0.1:5000 no navegador.
+### 3. Gerar dados (opcional) e rodar a aplicação completa
+
+Para executar todas as funcionalidades juntas (Etapas 1, 2 e 3) na mesma porta sem precisar alterar os arquivos originais do projeto base, utilize o lançador unificado `rodar_tudo.py`:
+
+```bash
+# (opcional) gerar ~1.000 clientes fictícios em clientes.json
+python gerar_clientes.py
+
+# iniciar a aplicação completa (Tabela Hash + Árvore B + Grafo)
+python rodar_tudo.py
+```
+
+*(Se quiser rodar apenas as Etapas 1 e 2 sem o módulo do grafo, utilize `python main.py`.)*
+
+### 4. Acessar no navegador
+
+- **Página inicial (todas as etapas):** http://127.0.0.1:5000/
+- **Rede Internacional e Grafo (Etapa 3):** http://127.0.0.1:5000/rede-etapa3
 
 ## Estrutura do projeto
 
 ```
 servico-internet-esim/
-├── main.py              # aplicação Flask e rotas
-├── json_handler.py      # leitura e gravação dos arquivos JSON
-├── instrumentacao.py    # medição de tempo das operações
+├── main.py                  # aplicação Flask principal (Etapas 1 e 2)
+├── rodar_tudo.py            # inicializador unificado (Etapas 1, 2 e 3 na porta 5000)
+├── grafo_globalsim.py       # Etapa 3: grafo ponderado, BFS, DFS, Dijkstra e exportação visual
+├── blueprint_etapa3.py      # Etapa 3: rotas Flask (/rede-etapa3) integradas à Árvore B e Hash
+├── json_handler.py          # leitura e gravação dos arquivos JSON
+├── instrumentacao.py        # medição de tempo das operações
 ├── estruturas/
-│   └── arvore_b.py      # implementação da Árvore B
-├── clientes.py          # índice Árvore B (cpf -> id) + DataFrame dos clientes
-├── gerar_clientes.py    # gera ~1.000 clientes fictícios
-├── pacotes.py           # índice Árvore B (código -> id) + DataFrame dos pacotes
-├── roteiro.py           # diferencial: relatório da viagem
-├── paises.json          # países cadastrados (persistência)
-├── clientes.json        # clientes cadastrados (persistência)
-├── pacotes.json         # pacotes disponíveis (persistência)
-└── templates/           # páginas HTML (Jinja)
+│   └── arvore_b.py          # implementação da Árvore B
+├── clientes.py              # índice Árvore B (cpf -> id) + DataFrame dos clientes
+├── gerar_clientes.py        # gera ~1.000 clientes fictícios
+├── pacotes.py               # índice Árvore B (código -> id) + DataFrame dos pacotes
+├── roteiro.py               # diferencial: relatório da viagem
+├── paises.json              # países cadastrados (persistência)
+├── clientes.json            # clientes cadastrados (persistência)
+├── pacotes.json             # pacotes disponíveis (persistência)
+└── templates/               # páginas HTML (Jinja + 7.css + Vis.js)
+    ├── inicio.html          # tela inicial com atalhos para todas as etapas
+    └── grafo_globalsim.html # interface da Etapa 3 com diagrama dinâmico por consulta
 ```
 
 ## Etapa 1. Tabela Hash
@@ -179,13 +195,35 @@ Cada árvore conta: altura, número de páginas (nós), ocupação média, split
 
 Uma observação que dá para ver na instrumentação: o `clientes.json` está ordenado por id, mas a chave da árvore é o CPF, que nessa ordem aparece embaralhado. Por isso a carga não insere as chaves em ordem crescente e as páginas ficam mais cheias (cerca de 2,7 chaves por página com M = 2), com altura 5 para 1.000 clientes.
 
+## Etapa 3. Grafo (Rede Internacional e Menor Latência)
+
+### Estrutura
+
+A rede internacional de interconexão entre países atendidos é modelada como um **grafo ponderado não-direcionado** (`GrafoGlobalSIM` em `grafo_globalsim.py`), representado por listas de adjacência (`dict[str, dict[str, int]]`), onde cada vértice é um código de país (`BR`, `US`, `PT`, `CA`, `ES`, `FR`, `JP`, `IT`) e o peso das arestas representa a **latência em milissegundos (ms)**.
+
+| Método | O que faz |
+|--------|-----------|
+| `bfs(inicio)` | Busca em Largura (*Breadth-First Search*) a partir de um país de origem |
+| `dfs(inicio)` | Busca em Profundidade (*Depth-First Search*) a partir de um país de origem |
+| `dijkstra(origem, destino)` | Calcula o caminho de menor latência total (ms) entre origem e destino usando fila de prioridade (`heapq`) |
+| `consulta_final_integrada(...)` | Integra busca do cliente na Árvore B, validação de cobertura na Tabela Hash e cálculo de rota mínima no Grafo |
+| `planejar_viagem_multi_destinos_btree(...)` | Calcula trechos sequenciais de menor latência para roteiros com múltiplos destinos |
+| `exportar_vis(...)` | Exporta os nós e arestas para renderização interativa com `vis-network` (rede completa ou diagrama dinâmico exclusivo da consulta) |
+
+### Funcionalidades
+
+| Rota | Método | Função |
+|------|--------|--------|
+| `/rede-etapa3` | GET | Exibe o diagrama completo da rede internacional com latências (ms) e o formulário de consulta |
+| `/rede-etapa3` | POST | Consulta integrada (1 destino) ou roteiro multi-destino (vários destinos separados por vírgula), exibindo tabela de saltos, percursos BFS/DFS e gerando um diagrama dinâmico exclusivo da rota calculada |
+
 ## Diferencial: Planejamento de viagens com múltiplos destinos
 
 O cliente cadastra um roteiro com vários países, na ordem em que serão visitados (ex.: `BR → PT → FR → IT`), e o sistema gera um relatório da viagem inteira, combinando as três estruturas:
 
 - **Tabela Hash**: cobertura, operadora e tecnologia de cada destino; destinos sem cobertura são sinalizados.
 - **Árvore B**: localiza o cliente e o seu pacote; o sistema verifica se o pacote cobre todas as regiões do roteiro e recomenda um pacote adequado.
-- **Grafo**: rota de menor latência (Dijkstra) entre destinos consecutivos e latência total da viagem.
+- **Grafo**: rota de menor latência (Dijkstra) entre destinos consecutivos, tabela salto a salto e diagrama dinâmico da viagem em `/rede-etapa3`.
 
 ### Como está implementado
 
@@ -196,6 +234,8 @@ A página `/roteiro` (menu **Viagem**) recebe o CPF do cliente e os destinos na 
 3. busca o pacote do cliente na Árvore B de pacotes e compara as regiões do pacote com as regiões do roteiro;
 4. se faltar alguma região, percorre os pacotes em ordem e recomenda o mais barato que cubra todas.
 
+Complementarmente, em `/rede-etapa3`, o planejamento multi-destino consulta o cliente na Árvore B e encadeia chamadas ao algoritmo de **Dijkstra** para calcular a latência de cada trecho e a latência total acumulada da viagem.
+
 ## Decisões de implementação
 
 - **Tabela Hash**: implementada com o `dict` do Python (aceito pela professora na Etapa 1).
@@ -203,5 +243,4 @@ A página `/roteiro` (menu **Viagem**) recebe o CPF do cliente e os destinos na 
 - **Árvore B como índice**: os elementos da árvore são só ids; os registros ficam num DataFrame do pandas carregado do JSON, no lugar de um arquivo binário.
 - **Chave dos clientes**: o CPF. O `id` numérico do enunciado continua existindo como índice da linha no DataFrame.
 - **Pacotes**: também indexados numa Árvore B pelo código; o id é a posição da linha no DataFrame (o enunciado permite deixá-los em lista).
-- **Origem da rota (Etapa 3)**: será o campo `pais_origem` do cliente.
-
+- **Grafo e integração sem acoplamento destrutivo (Etapa 3)**: o módulo da Etapa 3 (`grafo_globalsim.py` e `blueprint_etapa3.py`) é registrado via `rodar_tudo.py` sobre a instância Flask de `main.py`, preservando os arquivos originais das etapas anteriores.
