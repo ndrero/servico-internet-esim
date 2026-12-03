@@ -17,22 +17,9 @@ Aplicação Web em Python/Flask para administrar os países atendidos, os client
 - Andrei Rodrigues
 - Gustavo Henrique
 - Rafael Rodrigues
+## Como executar
 
-## Como baixar e executar (projeto completo com Etapa 3)
-
-Pré-requisitos: **Python 3** e **Git** instalados.
-
-### 1. Clonar o repositório e acessar a branch da Etapa 3
-
-```bash
-# clonar o repositório
-git clone -b etapa3-grafo https://github.com/ShoguNyah/servico-internet-esim.git
-cd servico-internet-esim
-```
-
-*(Caso você já tenha clonado o repositório principal, basta buscar e trocar para a branch `etapa3-grafo`: `git fetch origin && git checkout etapa3-grafo`.)*
-
-### 2. Criar ambiente virtual e instalar dependências
+Pré-requisito: Python 3.
 
 ```bash
 # criar e ativar o ambiente virtual
@@ -112,8 +99,7 @@ Ao iniciar, a aplicação carrega o arquivo `paises.json` na tabela hash. Todas 
 
 | Rota | Método | Função |
 |------|--------|--------|
-| `/` | GET | Página inicial com atalhos para todos os módulos |
-| `/cadastro` | GET | Formulário de cadastro de país |
+| `/` | GET | Formulário de cadastro de país |
 | `/cadastrar` | POST | Insere um país (rejeita código duplicado) |
 | `/paises` | GET | Lista os países cadastrados |
 | `/buscar?codigo=XX` | GET | Consulta a cobertura pelo código do país |

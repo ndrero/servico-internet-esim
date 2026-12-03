@@ -96,7 +96,7 @@ td:last-child{text-align:right;white-space:nowrap}
           <div class="row"><span>Operadora:</span><span>{{ pais["operadora"] }}</span></div>
           <div class="row"><span>Tecnologia:</span><span>{{ pais["tecnologia"] }}</span></div>
           <div class="actions">
-            <button type="button" onclick="location.href='/atualizar/{{ pais.codigo }}'">Atualizar</button>
+            <button type="button" onclick="location.href='/atualizar/{{ pais['codigo'] }}'">Atualizar</button>
           </div>
         </fieldset>
         {% else %}
